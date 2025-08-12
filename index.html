@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meteo Weather App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background-color: #121212;
+      color: white;
+    }
+
+    nav {
+      background-color: #1f1f1f;
+      padding: 15px;
+      text-align: center;
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #00d4ff;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+    }
+
+    .container {
+      text-align: center;
+      margin-top: 30px;
+    }
+
+    input {
+      padding: 10px;
+      font-size: 1rem;
+      border: none;
+      border-radius: 5px;
+      outline: none;
+    }
+
+    button {
+      padding: 10px 15px;
+      font-size: 1rem;
+      margin-left: 5px;
+      border: none;
+      background-color: #00d4ff;
+      color: black;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #00a8cc;
+    }
+
+    .loader {
+      display: none;
+      margin-top: 20px;
+      font-size: 1.2rem;
+      color: #00d4ff;
+    }
+
+    table {
+      width: 60%;
+      margin: 30px auto;
+      border-collapse: collapse;
+      background-color: #1e1e1e;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    th, td {
+      border: 1px solid #333;
+      padding: 10px;
+      text-align: center;
+    }
+
+    th {
+      background-color: #00d4ff;
+      color: black;
+    }
+  </style>
+</head>
+<body>
+  <nav>Meteo Weather App</nav>
+
+  <div class="container">
+    <input type="text" id="cityInput" placeholder="Enter city name">
+    <button onclick="getWeather()">Search</button>
+    <div class="loader" id="loader">Loading...</div>
+  </div>
+
+  <table id="weatherTable" style="display:none;">
+    <thead>
+      <tr>
+        <th>Day</th>
+        <th>Temperature</th>
+        <th>Wind</th>
+      </tr>
+    </thead>
+    <tbody id="weatherBody"></tbody>
+  </table>
+
+  <script>
+    async function getWeather() {
+      let city = document.getElementById("cityInput").value.trim();
+      if (!city) {
+        alert("Please enter a city name!");
+        return;
+      }
+
+      document.getElementById("loader").style.display = "block";
+      document.getElementById("weatherTable").style.display = "none";
+
+      try {
+        let response = await fetch(`http://goweather.xyz/weather/${city}`);
+        let data = await response.json();
+
+        document.getElementById("loader").style.display = "none";
+
+        let tableBody = document.getElementById("weatherBody");
+        tableBody.innerHTML = "";
+
+        // Current weather
+        tableBody.innerHTML += `
+          <tr>
+            <td>Today</td>
+            <td>${data.temperature || "N/A"}</td>
+            <td>${data.wind || "N/A"}</td>
+          </tr>
+        `;
+
+        // Forecast days
+        data.forecast.forEach((dayData, index) => {
+          tableBody.innerHTML += `
+            <tr>
+              <td>Day ${index + 1}</td>
+              <td>${dayData.temperature || "N/A"}</td>
+              <td>${dayData.wind || "N/A"}</td>
+            </tr>
+          `;
+        });
+
+        document.getElementById("weatherTable").style.display = "table";
+      } catch (error) {
+        document.getElementById("loader").style.display = "none";
+        alert("Failed to fetch weather data.");
+      }
+    }
+
+    // Enter key support
+    document.getElementById("cityInput").addEventListener("keypress", function (e) {
+      if (e.key === "Enter") {
+        getWeather();
+      }
+    });
+  </script>
+</body>
+</html>

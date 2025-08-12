@@ -110,7 +110,7 @@
       document.getElementById("weatherTable").style.display = "none";
 
       try {
-        let response = await fetch(`http://goweather.xyz/weather/${city}`);
+        let response = await fetch(`https://goweather.xyz/weather/${city}`);
         let data = await response.json();
 
         document.getElementById("loader").style.display = "none";
@@ -154,3 +154,4 @@
   </script>
 </body>
 </html>
+
